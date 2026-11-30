@@ -1,0 +1,27 @@
+<!-- BEFORE -->
+<div class="top"><div class="big">My Shop</div></div>
+<img src="phone.jpg">
+<a href="offers.html">click here</a>
+<input type="text">
+ 
+<!-- AFTER -->
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Shop - Buy Mobiles and Accessories Online</title>
+  <meta name="description" content="Buy latest mobiles and accessories at best prices.">
+  <meta name="robots" content="index, follow">
+</head><body>
+<header><h1>My Shop</h1>
+  <nav aria-label="Main menu"><a href="offers.html">View our latest offers</a></nav>
+</header>
+<main>
+  <section><h2>Featured Products</h2>
+    <img src="phone.jpg" alt="Black smartphone with 6.5 inch display">
+  </section>
+  <form><label for="email">Email</label>
+    <input type="email" id="email" name="email"></form>
+</main>
+<footer><p>&copy; 2026 My Shop</p></footer>
+</body></html>
