@@ -1,0 +1,42 @@
+// server/server.js
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const path = require('path');
+const app = express();
+app.use(cors());
+app.use(express.json());
+ 
+mongoose.connect(process.env.MONGO_URI).then(() => console.log('DB connected'));
+ 
+app.use('/api/notes', require('./routes/notes'));        // API routes
+ 
+// Serve React build in production
+app.use(express.static(path.join(__dirname, '../client/dist')));
+app.get('*', (req, res) =>
+  res.sendFile(path.join(__dirname, '../client/dist/index.html')));
+ 
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log('Server on ' + PORT));
+ 
+// client: axios call
+// axios.get(import.meta.env.VITE_API_URL + '/api/notes').then(r => setNotes(r.data));
+ 
+# root package.json scripts
+"build": "cd client && npm install && npm run build",
+"start": "node server/server.js"
+ 
+# Procfile
+web: npm start
+ 
+# Heroku deploy
+heroku create my-mern-app
+heroku config:set MONGO_URI="..." JWT_SECRET="..."
+git push heroku main
+ 
+# AWS EC2 (Ubuntu) deploy
+sudo apt update && sudo apt install -y nodejs npm git
+git clone <repo-url> && cd mern-app && npm install && npm run build
+npm install -g pm2 && pm2 start server/server.js --name mern
+# Security Group: allow inbound TCP 80 / 5000
