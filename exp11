@@ -1,0 +1,28 @@
+<!-- Lazy loading + minified files -->
+<link rel="stylesheet" href="style.min.css">
+<img src="banner.webp" alt="Banner" width="800" height="400" loading="lazy">
+<script src="script.min.js" defer></script>
+ 
+// Caching with Express (server.js)
+const express = require('express');
+const compression = require('compression');
+const app = express();
+app.use(compression());                              // GZIP
+app.use(express.static('public', { maxAge: '7d' })); // Cache-Control: max-age
+app.listen(3000);
+ 
+// Simple Service Worker caching (sw.js)
+const CACHE = 'site-v1';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/style.min.css', '/script.min.js'])));
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});
+ 
+// Register in main script
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+ 
+# Terminal (minify)
+npx clean-css-cli -o style.min.css style.css
+npx terser script.js -o script.min.js -c -m
