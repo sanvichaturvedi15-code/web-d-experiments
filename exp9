@@ -1,0 +1,58 @@
+server.js
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const app = express();
+app.use(express.json());
+ 
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.log(err));
+ 
+const User = mongoose.model('User', new mongoose.Schema({
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true }
+}));
+ 
+app.post('/register', async (req, res) => {
+  const { email, password } = req.body;
+  if (await User.findOne({ email })) return res.status(400).json({ message: 'User exists' });
+  const hashed = await bcrypt.hash(password, 10);
+  await User.create({ email, password: hashed });
+  res.status(201).json({ message: 'Registered successfully' });
+});
+ 
+app.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email });
+  if (!user || !(await bcrypt.compare(password, user.password)))
+    return res.status(401).json({ message: 'Invalid credentials' });
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  res.json({ token });
+});
+ 
+function verifyToken(req, res, next) {
+  const header = req.headers['authorization'];
+  const token = header && header.split(' ')[1];
+  if (!token) return res.status(401).json({ message: 'No token' });
+  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+    if (err) return res.status(403).json({ message: 'Invalid token' });
+    req.userId = decoded.id;
+    next();
+  });
+}
+ 
+app.get('/profile', verifyToken, async (req, res) => {
+  const user = await User.findById(req.userId).select('-password');
+  res.json(user);
+});
+ 
+app.post('/logout', (req, res) => res.json({ message: 'Logged out. Delete the token on client.' }));
+ 
+app.listen(5000, () => console.log('Server on port 5000'));
+ 
+// .env
+// MONGO_URI=mongodb+srv://user:pass@cluster.mongodb.net/authdb
+// JWT_SECRET=mysecretkey123
