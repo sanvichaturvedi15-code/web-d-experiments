@@ -1,0 +1,44 @@
+src/App.jsx
+import { useState } from 'react';
+ 
+function App() {
+  const [notes, setNotes] = useState([]);
+  const [text, setText] = useState('');
+  const [editId, setEditId] = useState(null);
+ 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (text.trim() === '') return;
+    if (editId === null) {                       // CREATE
+      setNotes([...notes, { id: Date.now(), text: text }]);
+    } else {                                     // UPDATE
+      setNotes(notes.map(n => n.id === editId ? { ...n, text: text } : n));
+      setEditId(null);
+    }
+    setText('');
+  };
+ 
+  const handleEdit = (note) => { setText(note.text); setEditId(note.id); };
+  const handleDelete = (id) => setNotes(notes.filter(n => n.id !== id));   // DELETE
+ 
+  return (
+    <div style={{ maxWidth: 500, margin: '40px auto' }}>
+      <h2>Notes App</h2>
+      <form onSubmit={handleSubmit}>
+        <input value={text} onChange={(e) => setText(e.target.value)}
+               placeholder="Write a note" />
+        <button type="submit">{editId === null ? 'Add' : 'Update'}</button>
+      </form>
+      <ul>
+        {notes.map(n => (                         // READ
+          <li key={n.id}>
+            {n.text}
+            <button onClick={() => handleEdit(n)}>Edit</button>
+            <button onClick={() => handleDelete(n.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+export default App;
